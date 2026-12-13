@@ -302,6 +302,13 @@ Native AOT is the target, for fast startup and a small single binary.
 
 The first implementation task is an AOT spike: publish a `PublishAot=true` build that uses Markdig, Mermaider, and TextMateSharp on macOS arm64, run it, and confirm there are no AOT or trimming warnings and that highlighting works. HtmlSanitizer is included in the spike because it depends on AngleSharp. If TextMateSharp's native dependency cannot be made to work under AOT, fall back to a self-contained single-file publish and record why here.
 
+**Spike result (2026-12-12): Native AOT confirmed.** A `PublishAot=true` console app using Markdig 1.6.0, Mermaider 0.19.0, TextMateSharp 3.0.1 with TextMateSharp.Grammars 3.0.1, StaticLink.libonigwrap 1.0.11.3 and HtmlSanitizer 11.0.88 published for `osx-arm64` on the .NET 11.0.100 SDK with zero AOT or trimming (`IL`) warnings. The binary (25 MB) statically links Oniguruma and depends only on system libraries. Its output had Catppuccin Mocha token colors, an inline `<svg>`, a preserved `<details>`, and no `<script>`.
+
+Timings with `hyperfine -N` on an Apple Silicon Mac rendering a small document with one C# block and one flowchart:
+
+- Cold (first run of a freshly copied binary, including the macOS first-execution check): 246 ms.
+- Warm (mean of 30 runs after 5 warmups): 22.4 ms ± 0.7 ms.
+
 ### Target framework
 
 .NET 11.

@@ -20,7 +20,7 @@ Constraints:
 - **Diagrams:** Mermaider, a pure .NET port of beautiful-mermaid, rendering Mermaid to inline SVG.
 - **Code highlighting:** TextMateSharp, with the Catppuccin Latte and Mocha themes.
 - **Raw HTML:** HtmlSanitizer, with an allowlist modeled on GitHub's.
-- **Publishing:** Native AOT. A spike proves it first. If TextMateSharp's native regex dependency doesn't work under AOT, fall back to a self-contained single-file publish.
+- **Publishing:** Native AOT, confirmed by the spike recorded in PROJECT.md "Publish mode": no AOT or trimming warnings, Oniguruma linked statically through `StaticLink.libonigwrap`, and a warm run of about 22 ms on macOS arm64.
 - **Tests:** xUnit v3 on Microsoft.Testing.Platform.
 
 ## Alternatives
@@ -34,4 +34,4 @@ Constraints:
 - Mermaider is pre-1.0. We pin its version and accept that upgrades can change output.
 - TextMateSharp brings a native dependency (Oniguruma), which is the main risk to Native AOT.
 - The binary bundles TextMate grammars with mixed licenses, so they need a license audit before release.
-- Startup depends on AOT. If we fall back to single-file, the 300 ms target may need revisiting.
+- Startup depends on AOT, which the spike confirmed works, so the 300 ms target stands.

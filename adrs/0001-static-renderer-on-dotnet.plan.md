@@ -1,6 +1,6 @@
 # Plan for 0001: Build md-sharp as a static Markdown-to-HTML renderer on .NET
 
-**Status:** Ready
+**Status:** In progress
 
 ## Goal
 
@@ -64,7 +64,7 @@ Publish it with `PublishAot=true` for `osx-arm64`.
 - ADR 0001's publishing decision is updated to match the result.
 - `spike/` is deleted.
 
-- [ ] Done
+- [x] Done
 
 ### 2. Solution scaffold and CI
 
