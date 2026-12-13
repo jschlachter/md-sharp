@@ -119,7 +119,7 @@ Publish it with `PublishAot=true` for `osx-arm64`.
 - Every input rule in PROJECT.md "CLI contract / Input" has a passing test.
 - `mdsharp --help` and `mdsharp --version` work from `dotnet run`.
 
-- [ ] Done
+- [x] Done
 
 ### 4. Output cache and browser opening (first end-to-end slice)
 
