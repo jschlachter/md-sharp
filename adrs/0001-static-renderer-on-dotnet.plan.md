@@ -166,7 +166,7 @@ Publish it with `PublishAot=true` for `osx-arm64`.
 - The PROJECT.md "Output", "Opening the browser", and "Exit codes" sections are all covered by passing tests.
 - The manual check works on macOS.
 
-- [ ] Done
+- [x] Done
 
 ### 5. Markdown features and the HTML shell
 

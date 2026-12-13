@@ -1,9 +1,12 @@
 using System.Reflection;
+using MdSharp.Browser;
 using MdSharp.Cli;
+using MdSharp.Output;
+using MdSharp.Rendering;
 
 namespace MdSharp;
 
-internal sealed class App(TextWriter stdout, TextWriter stderr, string workingDirectory)
+internal sealed class App(TextWriter stdout, TextWriter stderr, string workingDirectory, Platform platform)
 {
     public static string Version
     {
@@ -48,8 +51,34 @@ internal sealed class App(TextWriter stdout, TextWriter stderr, string workingDi
                 return ExitCode.Success;
         }
 
-        _ = SourceReader.Read(command.File!, workingDirectory);
-        return ExitCode.Success;
+        var source = SourceReader.Read(command.File!, workingDirectory);
+        var result = Renderer.Render(source);
+
+        var root = CachePaths.Root(platform);
+        var outputFile = CachePaths.OutputFile(root, source.CanonicalPath);
+        OutputWriter.Write(root, outputFile, result.Html);
+        OutputWriter.Prune(root, keep: Path.GetDirectoryName(outputFile)!, DateTime.UtcNow);
+
+        var code = ExitCode.Success;
+        foreach (var diagnostic in result.Diagnostics)
+        {
+            stderr.WriteLine(diagnostic);
+            code = ExitCode.ContentError;
+        }
+
+        stdout.WriteLine(outputFile);
+        if (command.NoOpen)
+        {
+            return code;
+        }
+
+        if (BrowserOpener.Launch(BrowserOpener.Select(platform, outputFile)) is { } error)
+        {
+            stderr.WriteLine(new Diagnostic($"could not open the browser ({error}); the file was written to {outputFile}; use --no-open to skip opening"));
+            code = ExitCodes.Combine(code, ExitCode.OpenFailed);
+        }
+
+        return code;
     }
 
     private static string OneLine(string message) => message.ReplaceLineEndings(" ");

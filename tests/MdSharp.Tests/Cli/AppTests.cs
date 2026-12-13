@@ -15,7 +15,7 @@ public sealed class AppTests : IDisposable
         stderr.Dispose();
     }
 
-    private int Run(params string[] args) => new App(stdout, stderr, dir.Path).Run(args);
+    private int Run(params string[] args) => new App(stdout, stderr, dir.Path, Platform.Current).Run(args);
 
     [Fact]
     public void HelpPrintsUsage()
@@ -46,7 +46,7 @@ public sealed class AppTests : IDisposable
     [Fact]
     public void UnhandledExceptionIsExit70WithOneLine()
     {
-        Assert.Equal(70, new App(stdout, stderr, dir.Path).Run(null!));
+        Assert.Equal(70, new App(stdout, stderr, dir.Path, Platform.Current).Run(null!));
         var lines = stderr.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
         Assert.Single(lines);
         Assert.StartsWith("mdsharp: internal error: ", lines[0], StringComparison.Ordinal);

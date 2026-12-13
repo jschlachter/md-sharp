@@ -13,4 +13,8 @@
     <InternalsVisibleTo Include="MdSharp.Tests" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Markdig" Version="1.6.0" />
+  </ItemGroup>
+
 </Project>
