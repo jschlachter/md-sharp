@@ -39,11 +39,12 @@ internal static class Renderer
         new LocalReferences(source, fileUrl, diagnostics).Process(dom.Body!);
         fragment = dom.Body!.InnerHtml;
 
-        // 5. Add trusted generated markup: code blocks.
-        fragment = slots.Fill(fragment, CodeBlocks.Render);
+        // 5. Add trusted generated markup: highlighted code.
+        var highlighter = new Highlighter();
+        fragment = slots.Fill(fragment, block => CodeBlocks.Render(block, highlighter));
 
         // 6. Place the fragment in the HTML shell.
-        var page = HtmlShell.Build(Title(frontMatter, document, source), frontMatter.Lang ?? "en", fragment, extraCss: "");
+        var page = HtmlShell.Build(Title(frontMatter, document, source), frontMatter.Lang ?? "en", fragment, extraCss: highlighter.Css());
         return new RenderResult(page, diagnostics);
     }
 
