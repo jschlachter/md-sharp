@@ -203,7 +203,7 @@ Publish it with `PublishAot=true` for `osx-arm64`.
 
 **Done when:** PROJECT.md "Markdown and GFM", "Presentation", and "Output contract" are covered by passing tests, apart from images, links, code, and diagrams, which later phases cover.
 
-- [ ] Done
+- [x] Done
 
 ### 6. Sanitizing and the security baseline
 

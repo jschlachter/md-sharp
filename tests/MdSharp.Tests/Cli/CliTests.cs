@@ -76,15 +76,15 @@ public sealed class CliTests : IDisposable
     [Fact]
     public void RerunReplacesFileAtSamePath()
     {
-        var source = cli.File("a.md", "first");
+        var source = cli.File("a.md", "zebra-one");
         var first = cli.Run("a.md");
-        File.WriteAllText(source, "second");
+        File.WriteAllText(source, "zebra-two");
         var second = cli.Run("a.md");
 
         Assert.Equal(first.OutputPath, second.OutputPath);
         var html = File.ReadAllText(second.OutputPath);
-        Assert.Contains("second", html, StringComparison.Ordinal);
-        Assert.DoesNotContain("first", html, StringComparison.Ordinal);
+        Assert.Contains("zebra-two", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("zebra-one", html, StringComparison.Ordinal);
         Assert.Single(Directory.GetFiles(Path.GetDirectoryName(second.OutputPath)!));
     }
 
