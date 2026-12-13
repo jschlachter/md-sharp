@@ -491,8 +491,12 @@ Releases are published as GitHub Releases: one prebuilt binary per platform, wit
 
 ### Signing
 
-- macOS release binaries are signed and notarized before public distribution.
-- Windows release binaries are code-signed (e.g. with Azure Trusted Signing) to avoid SmartScreen warnings.
+Code signing is deferred to a later iteration ([ADR 0002](adrs/0002-release-code-signing.md)). Initial releases are unsigned, and their release notes explain how to run them on macOS (remove the quarantine attribute) and Windows (accept the SmartScreen prompt).
+
+When ADR 0002 is implemented:
+
+- macOS release binaries are signed and notarized.
+- Windows release binaries are code-signed with Azure Trusted Signing.
 
 ## License
 
