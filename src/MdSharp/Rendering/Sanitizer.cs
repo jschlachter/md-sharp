@@ -1,4 +1,5 @@
 using AngleSharp.Dom;
+using AngleSharp.Html.Dom;
 using Ganss.Xss;
 
 namespace MdSharp.Rendering;
@@ -12,7 +13,8 @@ internal static class Sanitizer
 {
     private static readonly HtmlSanitizer Instance = Create();
 
-    public static string Sanitize(string html) => Instance.Sanitize(html);
+    /// <summary>Sanitizes an HTML fragment; the result is the body of the returned document.</summary>
+    public static IHtmlDocument Sanitize(string html) => Instance.SanitizeDom(html);
 
     private static HtmlSanitizer Create()
     {

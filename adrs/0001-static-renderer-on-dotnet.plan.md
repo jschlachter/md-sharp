@@ -262,7 +262,7 @@ Also a pipeline test that allowlisted HTML survives and disallowed markup is rem
 
 **Done when:** PROJECT.md "Images and assets" and the link rule in "Output contract" are covered by passing tests.
 
-- [ ] Done
+- [x] Done
 
 ### 8. Syntax highlighting
 

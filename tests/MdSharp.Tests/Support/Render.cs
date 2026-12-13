@@ -10,7 +10,7 @@ public static class Render
 {
     /// <summary>Renders <paramref name="markdown"/> as if it were the file at <paramref name="path"/>.</summary>
     internal static RenderResult Page(string markdown, string path = "/docs/doc.md") =>
-        Renderer.Render(new SourceFile(Path.GetFileName(path), path, markdown));
+        Renderer.Render(new SourceFile(Path.GetFileName(path), path, markdown), Platform.Current);
 
     /// <summary>The rendered page's HTML.</summary>
     public static string Html(string markdown, string path = "/docs/doc.md") => Page(markdown, path).Html;

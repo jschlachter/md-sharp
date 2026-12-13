@@ -6,7 +6,8 @@ namespace MdSharp.Tests.Rendering;
 /// <summary>PROJECT.md "Output contract" and "Complete-document contract tests" for representative documents.</summary>
 public class ContractTests
 {
-    private static readonly string Html = Render.Html(Fixtures.Text("readme.md"), "/docs/README.md");
+    private static readonly MdSharp.Rendering.RenderResult Result = Render.Page(Fixtures.Text("readme.md"), Fixtures.Path("readme.md"));
+    private static readonly string Html = Result.Html;
 
     [Fact]
     public void Html5DoctypeAndRequiredMetadata()
@@ -83,7 +84,19 @@ public class ContractTests
     }
 
     [Fact]
-    public void Deterministic() => Assert.Equal(Html, Render.Html(Fixtures.Text("readme.md"), "/docs/README.md"));
+    public void Deterministic() => Assert.Equal(Html, Render.Html(Fixtures.Text("readme.md"), Fixtures.Path("readme.md")));
+
+    [Fact]
+    public void RepresentativeDocumentHasNoContentErrors() => Assert.Empty(Result.Diagnostics);
+
+    [Fact]
+    public void LocalImagesAreEmbeddedAndLinksRewritten()
+    {
+        var main = Render.Parse(Html).QuerySelector("main")!;
+        Assert.Equal(2, main.QuerySelectorAll("img").Length);
+        Assert.All(main.QuerySelectorAll("img"), i => Assert.StartsWith("data:image/", i.GetAttribute("src"), StringComparison.Ordinal));
+        Assert.Contains(main.QuerySelectorAll("a"), a => a.GetAttribute("href")!.StartsWith("file://", StringComparison.Ordinal) && a.GetAttribute("href")!.EndsWith("/protocols.md#protocols", StringComparison.Ordinal));
+    }
 
     private static int CountOf(string haystack, string needle) =>
         (haystack.Length - haystack.Replace(needle, "", StringComparison.Ordinal).Length) / needle.Length;

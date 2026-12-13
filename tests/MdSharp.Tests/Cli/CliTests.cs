@@ -149,6 +149,33 @@ public sealed class CliTests : IDisposable
     }
 
     [Fact]
+    public void MissingImageGivesExit1AndStillOpens()
+    {
+        cli.File("a.md", "# Doc\n\n![pic](nope.png)\n");
+        var result = cli.Run("a.md");
+        Assert.Equal(1, result.ExitCode);
+        Assert.Equal("a.md:3: error: image 'nope.png' not embedded: image not found", result.Stderr.Trim());
+        Assert.Equal([FileUrl.From(result.OutputPath)], cli.Opened);
+        Assert.Contains("mdsharp-image-error", File.ReadAllText(result.OutputPath), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void FailingBrowserOutranksContentError()
+    {
+        cli.File("a.md", "![pic](nope.png)\n");
+        cli.Environment["STUB_EXIT"] = "1";
+        Assert.Equal(3, cli.Run("a.md").ExitCode);
+    }
+
+    [Fact]
+    public void ContentErrorWithNoOpenIsExit1()
+    {
+        cli.File("a.md", "![pic](nope.png)\n");
+        Assert.Equal(1, cli.Run("--no-open", "a.md").ExitCode);
+        Assert.Empty(cli.Opened);
+    }
+
+    [Fact]
     public void HelpAndVersion()
     {
         Assert.Equal(0, cli.Run("--help").ExitCode);

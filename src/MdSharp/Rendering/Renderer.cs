@@ -2,6 +2,7 @@ using System.Text;
 using Markdig;
 using Markdig.Renderers;
 using Markdig.Syntax;
+using MdSharp.Browser;
 using MdSharp.Cli;
 
 namespace MdSharp.Rendering;
@@ -17,8 +18,10 @@ internal static class Renderer
 {
     private static readonly MarkdownPipeline Pipeline = MarkdownPipelineFactory.Create();
 
-    public static RenderResult Render(SourceFile source)
+    public static RenderResult Render(SourceFile source, Platform platform)
     {
+        // Links must work where the browser runs: under WSL that is Windows.
+        Func<string, string> fileUrl = platform.IsWsl ? path => FileUrl.From(BrowserOpener.WindowsPath(platform, path)) : FileUrl.From;
         var diagnostics = new List<Diagnostic>();
 
         // 1. Parse, with frontmatter split off.
@@ -30,12 +33,16 @@ internal static class Renderer
         var fragment = ToHtml(document, slots);
 
         // 3. Sanitize authored content: raw HTML, links, and image URLs.
-        fragment = Sanitizer.Sanitize(fragment);
+        var dom = Sanitizer.Sanitize(fragment);
 
-        // 4. Add trusted generated markup: code blocks.
+        // 4. Rewrite relative links to file:// URLs and embed local images.
+        new LocalReferences(source, fileUrl, diagnostics).Process(dom.Body!);
+        fragment = dom.Body!.InnerHtml;
+
+        // 5. Add trusted generated markup: code blocks.
         fragment = slots.Fill(fragment, CodeBlocks.Render);
 
-        // 5. Place the fragment in the HTML shell.
+        // 6. Place the fragment in the HTML shell.
         var page = HtmlShell.Build(Title(frontMatter, document, source), frontMatter.Lang ?? "en", fragment, extraCss: "");
         return new RenderResult(page, diagnostics);
     }

@@ -54,6 +54,12 @@ Hidden content with <kbd>Ctrl</kbd>+<kbd>C</kbd>, H<sub>2</sub>O and x<sup>2</su
 
 </details>
 
+## Images
+
+![Logo](images/logo.svg) ![Pixel](images/pixel.png "A PNG")
+
+See [the license](../../LICENSE) and [the security fixtures](security/protocols.md#protocols).
+
 ## Code
 
 ```csharp

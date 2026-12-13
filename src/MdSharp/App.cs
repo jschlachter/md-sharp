@@ -52,7 +52,7 @@ internal sealed class App(TextWriter stdout, TextWriter stderr, string workingDi
         }
 
         var source = SourceReader.Read(command.File!, workingDirectory);
-        var result = Renderer.Render(source);
+        var result = Renderer.Render(source, platform);
 
         var root = CachePaths.Root(platform);
         var outputFile = CachePaths.OutputFile(root, source.CanonicalPath);
