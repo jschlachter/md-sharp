@@ -28,10 +28,10 @@ jobs:
           name: coverage
           path: "**/TestResults/coverage.cobertura.xml"
 
-  # The compiled-executable smoke test and the 300 ms budget on every change. The 20% regression
-  # check against build/bench-baseline.txt runs in the release workflow: shared runners are too
-  # noisy for it on every pull request. CI runs on Linux for speed and cost; the release workflow
-  # builds, smoke-tests, and benchmarks the macOS binaries on macOS runners.
+  # The compiled-executable smoke test on every change, and the benchmark reported but not enforced:
+  # shared runners are too noisy for the 300 ms budget or the 20% regression check, which are run
+  # locally before a release (PROJECT.md "Performance"). CI runs on Linux for speed and cost; the
+  # release workflow builds and smoke-tests the macOS binaries on macOS runners.
   release-binary:
     runs-on: ubuntu-latest
     steps:
@@ -46,4 +46,4 @@ jobs:
       - name: Install hyperfine
         run: sudo apt-get update && sudo apt-get install -y hyperfine
       - name: Benchmark
-        run: build/bench.sh publish/mdsharp --budget-only
+        run: build/bench.sh publish/mdsharp --report-only

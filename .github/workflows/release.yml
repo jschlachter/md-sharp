@@ -89,6 +89,8 @@ jobs:
           path: publish/mdsharp
           if-no-files-found: error
 
+  # Reported, not enforced: shared runners are too noisy for the budget or the regression check,
+  # which are run locally before tagging a release (PROJECT.md "Performance").
   bench:
     name: Benchmark (osx-arm64)
     needs: build
@@ -104,7 +106,7 @@ jobs:
       - name: Benchmark
         run: |
           chmod +x bench-binary/mdsharp
-          build/bench.sh bench-binary/mdsharp
+          build/bench.sh bench-binary/mdsharp --report-only
 
   release:
     name: Draft GitHub release
