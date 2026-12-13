@@ -66,6 +66,45 @@ public sealed class CliTests : IDisposable
     }
 
     [Fact]
+    public void BrowserOutlivingMdsharpCanStillWriteAndDoesNotHoldItsStdout()
+    {
+        // Regression: the opener's stdio were pipes to mdsharp, so a browser it started got EPIPE
+        // (or SIGPIPE) once mdsharp exited. A browser must not hold mdsharp's stdout open either,
+        // or `path=$(mdsharp x.md)` would wait for the browser to exit.
+        cli.File("a.md", "x");
+        var writes = Path.Combine(cli.Home, "writes.log");
+        var browser = Path.Combine(cli.Home, "bin", "long-lived-browser");
+        File.WriteAllText(browser, $$"""
+            #!/bin/sh
+            trap '' PIPE
+            (
+              sleep 2
+              if /bin/echo "browser output"; then echo ok >> '{{writes}}'; else echo write-failed >> '{{writes}}'; fi
+              if /bin/echo "browser error" >&2; then echo ok >> '{{writes}}'; else echo write-failed >> '{{writes}}'; fi
+            ) &
+
+            """);
+        File.SetUnixFileMode(browser, (UnixFileMode)0b111_101_101);
+        cli.Environment["BROWSER"] = browser;
+
+        var stopwatch = Stopwatch.StartNew();
+        var result = cli.Run("a.md");
+        stopwatch.Stop();
+
+        Assert.Equal(0, result.ExitCode);
+        Assert.True(stopwatch.Elapsed < TimeSpan.FromSeconds(1.8), $"mdsharp's output stayed open for {stopwatch.Elapsed}");
+        Assert.DoesNotContain("browser", result.Stdout + result.Stderr, StringComparison.Ordinal);
+
+        var deadline = DateTime.UtcNow.AddSeconds(10);
+        while ((!File.Exists(writes) || File.ReadAllLines(writes).Length < 2) && DateTime.UtcNow < deadline)
+        {
+            Thread.Sleep(50);
+        }
+
+        Assert.Equal(["ok", "ok"], File.ReadAllLines(writes));
+    }
+
+    [Fact]
     public void MissingBrowserCommandGivesExit3()
     {
         cli.File("a.md", "x");

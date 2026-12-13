@@ -49,36 +49,36 @@ internal static class BrowserOpener
         return @"\\wsl.localhost\" + distro + linuxPath.Replace('/', '\\');
     }
 
+    /// <summary>
+    /// On Unix, runs the opener through this script so its stdio are /dev/null: the shell first
+    /// points its own stdio there, then execs the opener with its arguments. A browser the opener
+    /// starts then neither writes into pipes that close when mdsharp exits (EPIPE or SIGPIPE),
+    /// nor keeps mdsharp's stdout open, which would make <c>$(mdsharp x.md)</c> wait for it.
+    /// The opener's exit status is unchanged.
+    /// </summary>
+    public const string DetachScript = "exec </dev/null >/dev/null 2>&1; exec \"$0\" \"$@\"";
+
     /// <summary>Launches the opener without waiting for the browser. Returns an error message, or null on success.</summary>
     public static string? Launch(OpenerCommand command)
     {
-        var info = new ProcessStartInfo(command.FileName)
-        {
-            UseShellExecute = command.UseShellExecute,
-            RedirectStandardInput = !command.UseShellExecute,
-            RedirectStandardOutput = !command.UseShellExecute,
-            RedirectStandardError = !command.UseShellExecute,
-        };
-        foreach (var argument in command.Arguments)
-        {
-            info.ArgumentList.Add(argument);
-        }
+        // On Windows a $BROWSER started directly gets pipes, as before, so it never holds mdsharp's
+        // own stdout; Windows browsers are GUI programs that do not write to them.
+        var info = command.UseShellExecute ? new ProcessStartInfo(command.FileName, command.Arguments) { UseShellExecute = true }
+            : OperatingSystem.IsWindows() ? new ProcessStartInfo(command.FileName, command.Arguments)
+            {
+                RedirectStandardInput = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+            }
+            : new ProcessStartInfo("/bin/sh", ["-c", DetachScript, command.FileName, .. command.Arguments]);
 
         try
         {
             using var process = Process.Start(info);
-            if (process is null)
-            {
-                return null;
-            }
-
-            if (!command.UseShellExecute)
-            {
-                process.StandardInput.Close();
-            }
 
             // Openers such as open and xdg-open exit quickly; a browser started directly keeps running.
-            if (process.WaitForExit(FailureWindow) && process.ExitCode != 0)
+            // A missing command shows up here too: the shell exits with 127.
+            if (process is not null && process.WaitForExit(FailureWindow) && process.ExitCode != 0)
             {
                 return $"'{command.FileName}' exited with code {process.ExitCode}";
             }
