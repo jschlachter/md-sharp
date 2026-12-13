@@ -27,3 +27,20 @@ jobs:
         with:
           name: coverage
           path: "**/TestResults/coverage.cobertura.xml"
+
+  # The compiled-executable smoke test and the performance gate on every change.
+  release-binary:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Publish
+        run: dotnet publish src/MdSharp -c Release -r osx-arm64 -o publish
+      - name: Smoke test
+        run: build/smoke.sh publish/mdsharp
+      - name: Install hyperfine
+        run: brew install hyperfine
+      - name: Benchmark
+        run: build/bench.sh publish/mdsharp

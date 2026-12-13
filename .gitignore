@@ -488,3 +488,6 @@ $RECYCLE.BIN/
 TestResults/
 *.cobertura.xml
 artifacts/
+dist/
+publish/
+bench-binary/

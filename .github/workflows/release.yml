@@ -1,0 +1,136 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.rid }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: macos-latest, rid: osx-arm64 }
+          - { runner: macos-15-intel, rid: osx-x64 }
+          - { runner: ubuntu-24.04, rid: linux-x64 }
+          - { runner: ubuntu-24.04-arm, rid: linux-arm64 }
+          - { runner: windows-latest, rid: win-x64 }
+          - { runner: windows-11-arm, rid: win-arm64 }
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Install Native AOT prerequisites
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
+
+      - name: Version
+        id: version
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=0.0.0-dev.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish
+        shell: bash
+        run: >
+          dotnet publish src/MdSharp -c Release -r ${{ matrix.rid }} -o publish
+          -p:Version=${{ steps.version.outputs.version }}
+
+      - name: Smoke test (Unix)
+        if: runner.os != 'Windows'
+        run: build/smoke.sh publish/mdsharp
+
+      - name: Smoke test (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./build/smoke.ps1 publish/mdsharp.exe
+
+      - name: Package
+        id: package
+        shell: bash
+        run: |
+          name="mdsharp-${{ steps.version.outputs.version }}-${{ matrix.rid }}"
+          mkdir -p "dist/$name"
+          cp LICENSE THIRD-PARTY-NOTICES.md "dist/$name/"
+          if [[ "${{ runner.os }}" == "Windows" ]]; then
+            cp publish/mdsharp.exe "dist/$name/"
+            (cd dist && 7z a -tzip "$name.zip" "$name" > /dev/null)
+            echo "file=dist/$name.zip" >> "$GITHUB_OUTPUT"
+          else
+            cp publish/mdsharp "dist/$name/"
+            tar -C dist -czf "dist/$name.tar.gz" "$name"
+            echo "file=dist/$name.tar.gz" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mdsharp-${{ matrix.rid }}
+          path: ${{ steps.package.outputs.file }}
+          if-no-files-found: error
+
+      - name: Upload binary for the benchmark
+        if: matrix.rid == 'osx-arm64'
+        uses: actions/upload-artifact@v4
+        with:
+          name: bench-binary
+          path: publish/mdsharp
+          if-no-files-found: error
+
+  bench:
+    name: Benchmark (osx-arm64)
+    needs: build
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: bench-binary
+          path: bench-binary
+      - name: Install hyperfine
+        run: brew install hyperfine
+      - name: Benchmark
+        run: |
+          chmod +x bench-binary/mdsharp
+          build/bench.sh bench-binary/mdsharp
+
+  release:
+    name: Draft GitHub release
+    needs: [build, bench]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: mdsharp-*
+          path: dist
+          merge-multiple: true
+
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum mdsharp-* > SHA256SUMS && cat SHA256SUMS
+
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          notes="docs/release-notes/$TAG.md"
+          if [[ -f "$notes" ]]; then notes_args=(--notes-file "$notes"); else notes_args=(--generate-notes); fi
+          gh release create "$TAG" dist/* --draft --title "mdsharp $TAG" --verify-tag "${notes_args[@]}"
