@@ -378,3 +378,11 @@ Keep the smoke test and benchmark in scripts (`build/smoke.sh`, `build/bench.sh`
 ## Open questions
 
 None.
+
+## Review
+
+One independent review round (2026-12-12), settled with no open disagreements:
+
+- The opener's stdio were pipes to mdsharp, so a browser it started got EPIPE or SIGPIPE after mdsharp exited. On Unix every opener now runs through `/bin/sh` with stdio on `/dev/null` (`b323161`). On Windows a `$BROWSER` started directly still gets pipes, accepted because the alternative would let the browser hold mdsharp's stdout.
+- A NUL in a local path crashed the render with exit 70; a Windows drive path was silently stripped as URL scheme `c`. Both now degrade: a placeholder and exit 1 for images, a kept or `file://` href for links (`9ec403f`).
+- The per-change CI benchmark compared against a local-Mac baseline. CI now checks only the 300 ms budget; the 20% regression check runs in the release workflow (`c3eb1b6`).
