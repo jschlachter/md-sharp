@@ -231,7 +231,7 @@ Also a pipeline test that allowlisted HTML survives and disallowed markup is rem
 - Every adversarial fixture produces output with no executable content.
 - A test pins the order of the pipeline stages.
 
-- [ ] Done
+- [x] Done
 
 ### 7. Local images and relative links
 

@@ -1,4 +1,6 @@
+using System.Text;
 using Markdig;
+using Markdig.Renderers;
 using Markdig.Syntax;
 using MdSharp.Cli;
 
@@ -7,18 +9,35 @@ namespace MdSharp.Rendering;
 /// <summary>The rendered page and any content errors found while rendering it.</summary>
 internal sealed record RenderResult(string Html, IReadOnlyList<Diagnostic> Diagnostics);
 
+/// <summary>
+/// The processing pipeline. The order of the stages in <see cref="Render"/> is part of the
+/// security contract: authored content is sanitized before trusted generated markup is added.
+/// </summary>
 internal static class Renderer
 {
     private static readonly MarkdownPipeline Pipeline = MarkdownPipelineFactory.Create();
 
     public static RenderResult Render(SourceFile source)
     {
+        var diagnostics = new List<Diagnostic>();
+
+        // 1. Parse, with frontmatter split off.
         var (frontMatter, body) = FrontMatter.Extract(source.Text);
         var document = Markdown.Parse(body, Pipeline);
 
-        var html = Markdown.ToHtml(document, Pipeline);
-        var page = HtmlShell.Build(Title(frontMatter, document, source), frontMatter.Lang ?? "en", html, extraCss: "");
-        return new RenderResult(page, []);
+        // 2. Render Markdown to HTML with each code block as an opaque slot.
+        var slots = new CodeBlockSlots();
+        var fragment = ToHtml(document, slots);
+
+        // 3. Sanitize authored content: raw HTML, links, and image URLs.
+        fragment = Sanitizer.Sanitize(fragment);
+
+        // 4. Add trusted generated markup: code blocks.
+        fragment = slots.Fill(fragment, CodeBlocks.Render);
+
+        // 5. Place the fragment in the HTML shell.
+        var page = HtmlShell.Build(Title(frontMatter, document, source), frontMatter.Lang ?? "en", fragment, extraCss: "");
+        return new RenderResult(page, diagnostics);
     }
 
     /// <summary>Frontmatter title, then the first H1 as plain text, then the file name.</summary>
@@ -33,5 +52,16 @@ internal static class Renderer
         return h1 is not null && PlainText.Of(h1) is { Length: > 0 } text
             ? text
             : Path.GetFileNameWithoutExtension(source.DisplayPath);
+    }
+
+    private static string ToHtml(MarkdownDocument document, CodeBlockSlots slots)
+    {
+        using var writer = new StringWriter(new StringBuilder());
+        var renderer = new HtmlRenderer(writer);
+        Pipeline.Setup(renderer);
+        renderer.ObjectRenderers.ReplaceOrAdd<Markdig.Renderers.Html.CodeBlockRenderer>(slots);
+        renderer.Render(document);
+        writer.Flush();
+        return writer.ToString();
     }
 }
