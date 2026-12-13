@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build-test:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -30,19 +30,20 @@ jobs:
 
   # The compiled-executable smoke test and the 300 ms budget on every change. The 20% regression
   # check against build/bench-baseline.txt runs in the release workflow: shared runners are too
-  # noisy for it on every pull request.
+  # noisy for it on every pull request. CI runs on Linux for speed and cost; the release workflow
+  # builds, smoke-tests, and benchmarks the macOS binaries on macOS runners.
   release-binary:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
       - name: Publish
-        run: dotnet publish src/MdSharp -c Release -r osx-arm64 -o publish
+        run: dotnet publish src/MdSharp -c Release -r linux-x64 -o publish
       - name: Smoke test
         run: build/smoke.sh publish/mdsharp
       - name: Install hyperfine
-        run: brew install hyperfine
+        run: sudo apt-get update && sudo apt-get install -y hyperfine
       - name: Benchmark
         run: build/bench.sh publish/mdsharp --budget-only
