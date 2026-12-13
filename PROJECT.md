@@ -477,7 +477,7 @@ Benchmark document: a typical README of about 500 lines with several code blocks
 
 Target: under 300 ms from process start until the browser opener is spawned, on a warm run of the macOS arm64 release binary.
 
-A CI benchmark measures this on every release-affecting change and fails on a regression of more than 20% from the recorded baseline.
+CI measures this on every change and fails above the 300 ms budget. The release workflow also fails on a regression of more than 20% from the recorded baseline; shared CI runners are too noisy to apply that check to every pull request.
 
 ## Supported releases
 

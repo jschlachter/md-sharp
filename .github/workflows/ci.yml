@@ -28,7 +28,9 @@ jobs:
           name: coverage
           path: "**/TestResults/coverage.cobertura.xml"
 
-  # The compiled-executable smoke test and the performance gate on every change.
+  # The compiled-executable smoke test and the 300 ms budget on every change. The 20% regression
+  # check against build/bench-baseline.txt runs in the release workflow: shared runners are too
+  # noisy for it on every pull request.
   release-binary:
     runs-on: macos-latest
     steps:
@@ -43,4 +45,4 @@ jobs:
       - name: Install hyperfine
         run: brew install hyperfine
       - name: Benchmark
-        run: build/bench.sh publish/mdsharp
+        run: build/bench.sh publish/mdsharp --budget-only
