@@ -86,7 +86,7 @@ Publish it with `PublishAot=true` for `osx-arm64`.
 - The quality gates pass locally on a clean clone, and a deliberately introduced warning or formatting error fails them.
 - The workflow passes `actionlint`. Once the GitHub repository exists, CI is green on the first push.
 
-- [ ] Done
+- [x] Done
 
 ### 3. CLI contract and input validation
 
