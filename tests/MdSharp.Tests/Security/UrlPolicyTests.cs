@@ -16,6 +16,8 @@ public class UrlPolicyTests
     [InlineData("a/b:c")]
     [InlineData("")]
     [InlineData("javascript%3Aalert(1)")]
+    [InlineData("C:/img/a.png")]
+    [InlineData("c:\\img\\a.png")]
     public void Allowed(string url) => Assert.True(UrlPolicy.IsAllowed(url));
 
     [Theory]

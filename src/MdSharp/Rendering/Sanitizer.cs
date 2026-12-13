@@ -47,6 +47,13 @@ internal static class Sanitizer
             {
                 e.SanitizedUrl = null;
             }
+
+            // HtmlSanitizer reads "C:/x" as scheme "c"; it is a local path, which LocalReferences
+            // then embeds, rejects with a placeholder, or rewrites to a file:// URL.
+            if (e.SanitizedUrl is null && UrlPolicy.IsDrivePath(e.OriginalUrl))
+            {
+                e.SanitizedUrl = e.OriginalUrl;
+            }
         };
 
         // Only disabled checkboxes, as Markdig renders for task lists.

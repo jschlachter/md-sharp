@@ -25,6 +25,12 @@ internal static class UrlPolicy
             return null;
         }
 
+        // No scheme is one letter long: "C:/x" or "c:\\x" is a Windows drive path.
+        if (IsDrivePath(normalized))
+        {
+            return null;
+        }
+
         var end = normalized.AsSpan().IndexOfAny("/?#");
         if (end >= 0 && end < colon)
         {
@@ -33,4 +39,8 @@ internal static class UrlPolicy
 
         return normalized[..colon];
     }
+
+    /// <summary>A Windows absolute path such as <c>C:/x</c> or <c>c:\x</c>.</summary>
+    public static bool IsDrivePath(string url) =>
+        url.Length >= 3 && char.IsAsciiLetter(url[0]) && url[1] == ':' && url[2] is '/' or '\\';
 }

@@ -208,4 +208,34 @@ public sealed class ImageTests : IDisposable
     [InlineData("not xml", false)]
     public void SvgSignature(string text, bool valid) =>
         Assert.Equal(valid, ImageEmbedder.SignatureMatches("image/svg+xml", System.Text.Encoding.UTF8.GetBytes(text)));
+
+    [Fact]
+    public void NulInPathIsARejectedImageNotACrash()
+    {
+        // Regression: Path.GetFullPath threw on the decoded NUL and the render failed with exit 70.
+        var result = Page("Before\n\n![p](a%00b.png)\n\nAfter\n");
+        Assert.Equal("image 'a\\x00b.png' not embedded: invalid path", Assert.Single(result.Diagnostics).Message);
+        var main = Content(result);
+        Assert.NotNull(main.QuerySelector(".mdsharp-image-error"));
+        Assert.Contains("After", main.TextContent, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("C:/img/a.png")]
+    [InlineData("d:/a.png")]
+    public void DriveLetterPathIsTreatedAsLocal(string path)
+    {
+        // Regression: "C:" was read as a URL scheme and the src was dropped silently, with exit 0.
+        var result = Page($"![x]({path})");
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.Contains(path, Assert.Single(result.Diagnostics).Message, StringComparison.Ordinal);
+        }
+        else
+        {
+            Assert.Contains("image not found", Assert.Single(result.Diagnostics).Message, StringComparison.Ordinal);
+        }
+
+        Assert.NotNull(Content(result).QuerySelector(".mdsharp-image-error"));
+    }
 }

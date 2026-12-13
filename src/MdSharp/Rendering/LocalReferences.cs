@@ -19,7 +19,10 @@ internal sealed class LocalReferences(SourceFile source, Func<string, string> fi
             if (IsLocal(href))
             {
                 var (path, fragment) = Split(href);
-                link.SetAttribute("href", fileUrl(Resolve(path)) + fragment);
+                if (Resolve(path) is { } resolved)
+                {
+                    link.SetAttribute("href", fileUrl(resolved) + fragment);
+                }
             }
         }
 
@@ -96,11 +99,11 @@ internal sealed class LocalReferences(SourceFile source, Func<string, string> fi
     private string? Embed(string url)
     {
         var (path, _) = Split(url);
-        var resolved = Resolve(path);
-        var (dataUri, error) = ImageEmbedder.Embed(resolved);
+        var (dataUri, error) = Resolve(path) is { } resolved ? ImageEmbedder.Embed(resolved) : (null, "invalid path");
         if (error is not null)
         {
-            diagnostics.Add(new Diagnostic($"image '{path}' not embedded: {error}", source.DisplayPath, LineOf(url)));
+            var shown = string.Concat(path.Select(c => char.IsControl(c) ? $"\\x{(int)c:X2}" : c.ToString()));
+            diagnostics.Add(new Diagnostic($"image '{shown}' not embedded: {error}", source.DisplayPath, LineOf(url)));
         }
 
         return dataUri;
@@ -117,7 +120,18 @@ internal sealed class LocalReferences(SourceFile source, Func<string, string> fi
         return placeholder;
     }
 
-    private string Resolve(string path) => Path.GetFullPath(path, baseDirectory);
+    // Null for a path the file system cannot represent, such as one containing a NUL.
+    private string? Resolve(string path)
+    {
+        try
+        {
+            return Path.GetFullPath(path, baseDirectory);
+        }
+        catch (Exception e) when (e is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            return null;
+        }
+    }
 
     // Drops the query and fragment from a path (e.g. "img.png?raw=true") and decodes percent-escapes.
     private static (string Path, string Fragment) Split(string url)

@@ -45,4 +45,22 @@ public class LinkTests
     [Fact]
     public void WindowsFileUrlEscaping() =>
         Assert.Equal("file:///C:/Users/a%20b/%23.md", FileUrl.From(@"C:\Users\a b\#.md"));
+
+    [Fact]
+    public void NulInLinkPathLeavesTheLinkInsteadOfCrashing()
+    {
+        // Regression: Path.GetFullPath threw on the decoded NUL and the render failed with exit 70.
+        var result = Render.Page("[n](a%00b.md) [ok](guide.md)", "/home/u/docs/README.md");
+        Assert.Empty(result.Diagnostics);
+        var hrefs = Render.Parse(result.Html).QuerySelectorAll("main a").Select(a => a.GetAttribute("href"));
+        Assert.Equal(["a%00b.md", "file:///home/u/docs/guide.md"], hrefs);
+    }
+
+    [Fact]
+    public void DriveLetterLinkIsTreatedAsLocal()
+    {
+        var href = Render.Dom("[x](C:/docs/a.md)", "/home/u/README.md").QuerySelector("main a")!.GetAttribute("href");
+        Assert.StartsWith("file:///", href, StringComparison.Ordinal);
+        Assert.EndsWith("/docs/a.md", href, StringComparison.Ordinal);
+    }
 }
