@@ -1,6 +1,6 @@
 # Plan for 0001: Build md-sharp as a static Markdown-to-HTML renderer on .NET
 
-**Status:** In progress
+**Status:** Implemented; GitHub-only verification pending (see tasks 2, 10, 11)
 
 ## Goal
 
@@ -366,7 +366,14 @@ Keep the smoke test and benchmark in scripts (`build/smoke.sh`, `build/bench.sh`
 - The PROJECT.md "Definition of done" checklist holds on the downloaded release binaries.
 - The first non-draft release (`v0.1.0`) is published, unsigned.
 
-- [ ] Done
+**Result:**
+- `THIRD-PARTY-NOTICES.md` lists every package compiled into the binary (including the transitive AngleSharp, AngleSharp.Css, GregsEx, Sugiyama, Onigwrap and Microsoft.Extensions.ObjectPool, and the .NET runtime) and records the grammar audit. All 51 grammars in TextMateSharp.Grammars 3.0.1 are permissively licensed (MIT, BSD-3-Clause, Apache-2.0, TextMate Bundle License), so none is excluded.
+- The draft release notes are in `docs/release-notes/v0.1.0.md`. The release workflow uses them as the body of the draft release for the matching tag.
+- Locally, the osx-arm64 archive built with the workflow's publish and package commands contains `mdsharp`, `LICENSE` and `THIRD-PARTY-NOTICES.md`, and passes its `SHA256SUMS` check. After it was given a browser-style quarantine attribute, extracted, and had `xattr -d com.apple.quarantine mdsharp` run before its first launch, it runs and passes `build/smoke.sh`. A copy launched while still quarantined is blocked by Gatekeeper and stays blocked after the attribute is removed, so the release notes tell users to re-extract in that case.
+
+**Not done here, by instruction:** tagging and publishing `v0.1.0`, and confirming the Definition of done on binaries downloaded from GitHub, wait until the GitHub repository exists.
+
+- [x] Done
 
 ## Open questions
 

@@ -509,7 +509,7 @@ When ADR 0002 is implemented:
 
 md-sharp is released under the MIT License.
 
-Each release must include third-party notices for bundled dependencies: Markdig, Mermaider, TextMateSharp, Onigwrap/Oniguruma, HtmlSanitizer/AngleSharp, and the Catppuccin themes. The TextMate grammars bundled for highlighting have mixed licenses. Before the first release, they must be audited, and any grammar whose license is incompatible with MIT redistribution is excluded.
+Each release must include third-party notices for bundled dependencies: Markdig, Mermaider, TextMateSharp, Onigwrap/Oniguruma, HtmlSanitizer/AngleSharp, and the Catppuccin themes. The TextMate grammars bundled for highlighting have mixed licenses. Before the first release, they must be audited, and any grammar whose license is incompatible with MIT redistribution is excluded. The audit for TextMateSharp.Grammars 3.0.1 is recorded in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md): every bundled grammar is under MIT, BSD-3-Clause, Apache-2.0, or the permissive TextMate Bundle License, so none is excluded.
 
 ## Non-goals
 
