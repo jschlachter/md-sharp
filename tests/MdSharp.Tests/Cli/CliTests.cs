@@ -160,6 +160,17 @@ public sealed class CliTests : IDisposable
     }
 
     [Fact]
+    public void InvalidDiagramGivesExit1WithLineAndStillOpens()
+    {
+        cli.File("a.md", "# Doc\n\n```mermaid\nnotADiagram\n```\n");
+        var result = cli.Run("a.md");
+        Assert.Equal(1, result.ExitCode);
+        Assert.StartsWith("a.md:3: error: invalid Mermaid diagram: ", result.Stderr, StringComparison.Ordinal);
+        Assert.Single(result.Stderr.Trim().Split('\n'));
+        Assert.Single(cli.Opened);
+    }
+
+    [Fact]
     public void FailingBrowserOutranksContentError()
     {
         cli.File("a.md", "![pic](nope.png)\n");

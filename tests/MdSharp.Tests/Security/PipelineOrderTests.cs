@@ -24,4 +24,13 @@ public class PipelineOrderTests
         var main = Render.Dom("<pre><code class=\"language-x\" onclick=\"alert(1)\">x</code></pre>\n").QuerySelector("main")!;
         Assert.False(main.QuerySelector("code")!.HasAttribute("onclick"));
     }
+
+    [Fact]
+    public void EachCodeBlockLandsInItsOwnSlotWithManyBlocks()
+    {
+        // Regression: the token for block 1 was a prefix of the token for block 10.
+        var markdown = string.Concat(Enumerable.Range(0, 25).Select(i => $"```\nblock {i}\n```\n\n"));
+        var blocks = Render.Dom(markdown).QuerySelectorAll("pre > code").Select(c => c.TextContent.Trim());
+        Assert.Equal(Enumerable.Range(0, 25).Select(i => $"block {i}"), blocks);
+    }
 }

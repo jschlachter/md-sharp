@@ -1,0 +1,8 @@
+sequenceDiagram
+  participant U as User
+  participant M as mdsharp
+  participant B as Browser
+  U->>M: mdsharp README.md
+  M->>M: render
+  M->>B: open file URL
+  B-->>U: page

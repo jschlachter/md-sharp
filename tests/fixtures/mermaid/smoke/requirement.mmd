@@ -1,0 +1,11 @@
+requirementDiagram
+  requirement fast {
+    id: 1
+    text: Render under 300 ms
+    risk: medium
+    verifymethod: test
+  }
+  element benchmark {
+    type: script
+  }
+  benchmark - verifies -> fast

@@ -1,0 +1,10 @@
+classDiagram
+  class Renderer {
+    +Render(source) RenderResult
+  }
+  class Highlighter {
+    +Highlight(code, language) string
+    -classes Dictionary
+  }
+  Renderer --> Highlighter : uses
+  Renderer <|-- StaticRenderer

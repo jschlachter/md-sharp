@@ -1,0 +1,5 @@
+architecture-beta
+  group app(cloud)[App]
+  service cli(server)[CLI] in app
+  service disk(disk)[Cache] in app
+  cli:R --> L:disk

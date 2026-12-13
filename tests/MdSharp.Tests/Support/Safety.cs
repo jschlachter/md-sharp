@@ -21,8 +21,9 @@ public static class Safety
 
         Assert.DoesNotContain("<script", html, StringComparison.OrdinalIgnoreCase);
 
-        // Exactly one style element and one CSP, both ours; one meta refresh would be a redirect.
-        Assert.Single(dom.QuerySelectorAll("style"));
+        // Exactly one page stylesheet and one CSP, both ours; a meta refresh would be a redirect.
+        // Diagram SVGs carry their own style elements, checked below.
+        Assert.Single(dom.QuerySelectorAll("style"), e => e.Closest("svg") is null);
         Assert.DoesNotContain(dom.QuerySelectorAll("meta"), m => m.GetAttribute("http-equiv")?.Equals("refresh", StringComparison.OrdinalIgnoreCase) == true);
         Assert.Single(dom.QuerySelectorAll("meta[http-equiv]"));
         Assert.Equal(HtmlShell.ContentSecurityPolicy, dom.QuerySelector("meta[http-equiv]")!.GetAttribute("content"));
@@ -32,6 +33,7 @@ public static class Safety
             foreach (var attribute in element.Attributes)
             {
                 var name = attribute.LocalName;
+                Assert.DoesNotMatch(@"url\(\s*['""]?[^#'""\s]", attribute.Value);
                 Assert.False(name.StartsWith("on", StringComparison.OrdinalIgnoreCase), $"event handler {name} on <{element.LocalName}>");
                 Assert.NotEqual("formaction", name, StringComparer.OrdinalIgnoreCase);
                 if (name is "href" or "src" or "xlink:href" or "action" or "data" or "poster" or "background")
@@ -47,14 +49,20 @@ public static class Safety
                 }
                 else if (name == "style")
                 {
-                    Assert.DoesNotContain("url(", attribute.Value, StringComparison.OrdinalIgnoreCase);
+                    Assert.DoesNotMatch(@"url\(\s*['""]?[^#'""\s]", attribute.Value);
                     Assert.DoesNotContain("expression", attribute.Value, StringComparison.OrdinalIgnoreCase);
                 }
             }
         }
 
+        foreach (var svgStyle in dom.QuerySelectorAll("svg style"))
+        {
+            Assert.DoesNotContain("@import", svgStyle.TextContent, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotMatch(@"url\(\s*['""]?[^#'""\s]", svgStyle.TextContent);
+        }
+
         // Authored CSS never reaches the page: only the product stylesheet.
-        var css = dom.QuerySelector("style")!.TextContent;
+        var css = dom.Head!.QuerySelector("style")!.TextContent;
         Assert.DoesNotContain("@import", css, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("@font-face", css, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("evil.example", css, StringComparison.OrdinalIgnoreCase);

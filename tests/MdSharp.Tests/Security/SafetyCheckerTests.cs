@@ -18,6 +18,8 @@ public class SafetyCheckerTests
     [InlineData("<meta http-equiv=\"refresh\" content=\"0\">")]
     [InlineData("<img srcset=\"javascript:alert(1) 1x\">")]
     [InlineData("<svg><use href=\"https://x.test/a.svg#a\"/></svg>")]
+    [InlineData("<svg><style>rect { fill: url(https://x.test/p.svg) }</style></svg>")]
+    [InlineData("<svg><rect fill=\"url('https://x.test/p.svg')\"/></svg>")]
     public void DetectsUnsafeContent(string body) =>
         Assert.ThrowsAny<XunitException>(() => Safety.AssertNoExecutableContent(HtmlShell.Build("t", "en", body, "")));
 

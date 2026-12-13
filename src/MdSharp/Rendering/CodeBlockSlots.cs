@@ -17,7 +17,8 @@ internal sealed class CodeBlockSlots : HtmlObjectRenderer<CodeBlock>
 
     public List<CodeBlock> Blocks { get; } = [];
 
-    public string Token(int index) => $"mdsharp-slot-{nonce}-{index}";
+    // Terminated, so that the token for block 1 is not a prefix of the token for block 10.
+    public string Token(int index) => $"mdsharp-slot-{nonce}-{index}-end";
 
     /// <summary>Replaces each slot token in <paramref name="html"/> with the trusted HTML for its block.</summary>
     public string Fill(string html, Func<CodeBlock, string> render)

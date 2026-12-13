@@ -1,0 +1,7 @@
+stateDiagram-v2
+  [*] --> Idle
+  Idle --> Rendering: run
+  Rendering --> Done: ok
+  Rendering --> Failed: error
+  Done --> [*]
+  Failed --> [*]

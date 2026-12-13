@@ -312,7 +312,11 @@ Also a pipeline test that allowlisted HTML survives and disallowed markup is rem
 
 **Done when:** PROJECT.md "Mermaid diagrams" is covered by passing tests.
 
-- [ ] Done
+**Deviation:** Mermaider 0.19.0's sanitizer drops `var(...)` color values from `RenderOptions`, so CSS variables can't be passed in. Diagrams are instead rendered with distinct Catppuccin Latte hex colors, and each exact Latte hex in the generated SVG is then replaced with the matching palette variable (`#1e66f5` becomes `var(--blue)`), which the product CSS switches to Mocha in dark mode. Shades that Mermaider computes itself (a few gradient stops and derived line colors) stay Latte-based, which is barely visible. Mermaider already emits `role="img"`, `<title>` and `<desc>` from `accTitle`/`accDescr`; mdsharp adds `role="img"` and the "<Type> diagram" fallback name when they are missing.
+
+**Bug found and fixed:** slot tokens were not terminated, so the token for code block 1 was a prefix of the one for block 10, and documents with 11 or more code blocks got the wrong content in some slots. Covered by a regression test.
+
+- [x] Done
 
 ### 10. Release builds, smoke tests, and performance gate
 

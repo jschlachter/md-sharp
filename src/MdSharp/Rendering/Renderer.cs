@@ -39,9 +39,9 @@ internal static class Renderer
         new LocalReferences(source, fileUrl, diagnostics).Process(dom.Body!);
         fragment = dom.Body!.InnerHtml;
 
-        // 5. Add trusted generated markup: highlighted code.
+        // 5. Add trusted generated markup: Mermaid diagrams and highlighted code.
         var highlighter = new Highlighter();
-        fragment = slots.Fill(fragment, block => CodeBlocks.Render(block, highlighter));
+        fragment = slots.Fill(fragment, block => CodeBlocks.Render(block, highlighter, source.DisplayPath, diagnostics));
 
         // 6. Place the fragment in the HTML shell.
         var page = HtmlShell.Build(Title(frontMatter, document, source), frontMatter.Lang ?? "en", fragment, extraCss: highlighter.Css());

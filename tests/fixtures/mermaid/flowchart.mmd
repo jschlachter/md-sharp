@@ -1,0 +1,10 @@
+flowchart LR
+  accTitle: Build pipeline
+  accDescr: Markdown is parsed, rendered and written.
+  A[Markdown] --> B{Valid?}
+  B -->|yes| C[Static HTML]
+  B -->|no| D[Error block]
+  subgraph Output
+    C
+    D
+  end
