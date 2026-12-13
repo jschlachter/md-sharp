@@ -252,12 +252,15 @@ public sealed class CliTests : IDisposable
         process.WaitForExit();
         Thread.Sleep(600);
         Assert.Equal(0, process.ExitCode);
-        Assert.Equal("", Shell($"pgrep -f '{cli.Home}' || true"));
+        // Run pgrep without a shell: procps pgrep, unlike BSD pgrep, would match the shell's own command line.
+        Assert.Equal("", Run("pgrep", "-f", cli.Home));
     }
 
-    private static string Shell(string script)
+    private static string Shell(string script) => Run("/bin/sh", "-c", script);
+
+    private static string Run(string fileName, params string[] arguments)
     {
-        using var p = Process.Start(new ProcessStartInfo("/bin/sh", ["-c", script]) { RedirectStandardOutput = true })!;
+        using var p = Process.Start(new ProcessStartInfo(fileName, arguments) { RedirectStandardOutput = true })!;
         var output = p.StandardOutput.ReadToEnd();
         p.WaitForExit();
         return output.Trim();
