@@ -1,25 +1,42 @@
-# Weekly dependency updates. Minor and patch updates are grouped into one pull request per
-# ecosystem; major updates arrive one per pull request so each can be reviewed on its own.
+# Weekly dependency updates. Each ecosystem's updates, major versions included, arrive together
+# in one pull request, labelled "dependencies" plus the ecosystem, with a "chore(deps)" commit
+# message. The labels must exist in the repository: Dependabot does not create custom labels.
+# NuGet major versions are left out: those upgrades are made by hand.
 version: 2
 updates:
   - package-ecosystem: nuget
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
-      nuget-minor-and-patch:
-        update-types: [minor, patch]
+      nuget:
+        patterns: ["*"]
+    labels: [dependencies, nuget]
+    commit-message:
+      prefix: chore(deps)
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
     groups:
-      actions-minor-and-patch:
-        update-types: [minor, patch]
+      github-actions:
+        patterns: ["*"]
+    labels: [dependencies, github-actions]
+    commit-message:
+      prefix: chore(deps)
 
   # The .NET SDK pinned in global.json.
   - package-ecosystem: dotnet-sdk
     directory: /
     schedule:
       interval: weekly
+    groups:
+      dotnet-sdk:
+        patterns: ["*"]
+    labels: [dependencies, dotnet-sdk]
+    commit-message:
+      prefix: chore(deps)
