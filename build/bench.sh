@@ -4,8 +4,9 @@
 # returned, using a $BROWSER that exits immediately.
 #
 # Fails when the mean is above 300 ms, or more than 20% above the baseline in build/bench-baseline.txt.
-# --budget-only checks only the 300 ms budget, for shared CI runners too noisy for the 20% check.
-# Usage: build/bench.sh path/to/mdsharp [--update-baseline | --budget-only]
+# --report-only prints the result and never fails, for shared CI runners too noisy for either
+# check; on GitHub Actions it also writes the result to the job summary.
+# Usage: build/bench.sh path/to/mdsharp [--update-baseline | --report-only]
 set -euo pipefail
 
 bin="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
@@ -32,6 +33,13 @@ mean_ms="$(column_ms mean)"
 stddev_ms="$(column_ms stddev)"
 echo "bench: mean ${mean_ms} ms ± ${stddev_ms} ms (budget ${budget_ms} ms)"
 
+if [ "${2:-}" = "--report-only" ]; then
+  if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+    echo "Benchmark: mean ${mean_ms} ms ± ${stddev_ms} ms (target ${budget_ms} ms on macOS arm64; not enforced on shared runners)" >> "$GITHUB_STEP_SUMMARY"
+  fi
+  exit 0
+fi
+
 if [ "${2:-}" = "--update-baseline" ]; then
   echo "$mean_ms" > "$baseline_file"
   echo "bench: baseline updated to ${mean_ms} ms"
@@ -42,11 +50,6 @@ status=0
 if awk -v m="$mean_ms" -v b="$budget_ms" 'BEGIN { exit !(m > b) }'; then
   echo "bench: FAIL: ${mean_ms} ms is over the ${budget_ms} ms budget" >&2
   status=1
-fi
-
-if [ "${2:-}" = "--budget-only" ]; then
-  [ "$status" -eq 0 ] && echo "bench: PASS (budget only)"
-  exit "$status"
 fi
 
 baseline_ms="$(tr -d '[:space:]' < "$baseline_file")"
