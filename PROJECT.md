@@ -486,13 +486,14 @@ CI (on Linux x64) and the release workflow (on macOS arm64) run the benchmark wi
 Initial release targets should be limited to platforms we can test natively:
 
 - macOS arm64
-- macOS x64 when a native runner is available
 - Linux x64 when a native runner is available
 - Linux arm64 when a native runner is available
 - Windows x64 when a native runner is available
 - Windows arm64 when a native runner is available
 
 Additional architectures are added only with native compiled-artifact test coverage.
+
+Intel Macs (macOS x64) are not supported: the platform is being retired, and its release build failed to link.
 
 ### Distribution
 

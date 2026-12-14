@@ -17,7 +17,6 @@ jobs:
       matrix:
         include:
           - { runner: macos-latest, rid: osx-arm64 }
-          - { runner: macos-15-intel, rid: osx-x64 }
           - { runner: ubuntu-24.04, rid: linux-x64 }
           - { runner: ubuntu-24.04-arm, rid: linux-arm64 }
           - { runner: windows-latest, rid: win-x64 }
