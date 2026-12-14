@@ -388,3 +388,5 @@ One independent review round (2026-12-12), settled with no open disagreements:
 - The per-change CI benchmark compared against a local-Mac baseline. CI now checks only the 300 ms budget; the 20% regression check runs in the release workflow (`c3eb1b6`).
 
 Follow-up (2026-12-13): CI moved to Linux runners for speed and cost. Shared runners then failed the 300 ms budget on unchanged code (281–459 ms across runs), so CI and the release workflow now only report the benchmark (`--report-only`), and both checks run locally on an Apple Silicon Mac before a release.
+
+Follow-up (2026-12-13): macOS x64 was dropped from the release matrix. Intel Macs are being retired, and the `macos-15-intel` build failed at the Native AOT link step.
